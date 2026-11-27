@@ -1,6 +1,6 @@
 name: Advanced Rating System
 description: Rate scenes based on advanced criteria using tags
-version: 1.0.4
+version: 2.0.0
 url: https://github.com/shackofnoreturn/stashapp-plugin-advanced-scene-ratings
 exec:
   - python
@@ -47,3 +47,6 @@ tasks:
     description: Remove all plugin generated tags
     defaultArgs:
       mode: remove_tags
+
+
+

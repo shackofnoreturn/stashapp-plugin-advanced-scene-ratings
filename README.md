@@ -30,6 +30,26 @@ You'll find this plugin under the header "Advanced Rating System".
   Here you'll find a couple of buttons to trigger some functionalities.
 
 
+## Development
+
+The rating rules are covered by the standard-library test suite, so changes can be checked without a running Stash instance:
+
+```bash
+python -m unittest discover -s tests -v
+```
+
+To build the installable plugin index locally, use a Bash shell with Git and Zip available:
+
+```bash
+./build_site.sh
+```
+
+The generated `_site` directory contains the same zip and `index.yml` files used by the GitHub Pages deployment. Install the local zip in a disposable Stash instance to verify API integration and hooks.
+
+
+
+
+
 ## Rating criteria example
 
   Calculated rating here should be 3.6 (3.5 stars depending on your settings)
