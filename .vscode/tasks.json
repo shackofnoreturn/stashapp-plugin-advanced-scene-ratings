@@ -1,0 +1,46 @@
+{
+    "version": "2.0.0",
+    "inputs": [
+        {
+            "id": "remoteHost",
+            "type": "promptString",
+            "description": "SSH host",
+            "default": "localhost"
+        },
+        {
+            "id": "remoteUser",
+            "type": "promptString",
+            "description": "SSH user",
+            "default": "stash"
+        },
+        {
+            "id": "remotePath",
+            "type": "promptString",
+            "description": "Remote plugin directory",
+            "default": "/opt/docker/data/testing/stash/stash/plugins"
+        }
+    ],
+    "tasks": [
+        {
+            "label": "Build plugin",
+            "type": "shell",
+            "command": "bash",
+            "args": [
+                "${workspaceFolder}/build_site.sh"
+            ],
+            "problemMatcher": []
+        },
+        {
+            "label": "Deploy plugin over SSH",
+            "type": "shell",
+            "command": "scp",
+            "args": [
+                "${workspaceFolder}/_site/stashAppAdvancedRating.zip",
+                "${input:remoteUser}@${input:remoteHost}:${input:remotePath}/"
+            ],
+            "dependsOn": "Build plugin",
+            "dependsOrder": "sequence",
+            "problemMatcher": []
+        }
+    ]
+}

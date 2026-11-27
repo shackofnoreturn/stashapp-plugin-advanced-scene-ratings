@@ -48,6 +48,8 @@ To build the installable plugin index locally, use a Bash shell with Git and Zip
 
 The generated `_site` directory contains the same zip and `index.yml` files used by the GitHub Pages deployment. Install the local zip in a disposable Stash instance to verify API integration and hooks.
 
+VS Code provides two tasks for a faster test loop. Run `Build plugin` to create the zip, or run `Deploy plugin over SSH` to build first and copy the zip to a prompted remote directory. The deploy task asks for the SSH host, user, and remote directory; it uses your normal SSH agent or key configuration for authentication.
+
 
 
 
