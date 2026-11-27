@@ -35,8 +35,11 @@
             "type": "shell",
             "command": "bash",
             "args": [
-                "-c",
-                "ssh ${input:remoteUser}@${input:remoteHost} \"mkdir -p '${input:remotePath}/advancedRating'\" && scp \"${workspaceFolder}/_site/stashAppAdvancedRating.zip\" ${input:remoteUser}@${input:remoteHost}:'${input:remotePath}/' && ssh ${input:remoteUser}@${input:remoteHost} \"unzip -o '${input:remotePath}/stashAppAdvancedRating.zip' -d '${input:remotePath}/advancedRating' && rm '${input:remotePath}/stashAppAdvancedRating.zip'\""
+                "${workspaceFolder}/scripts/deploy_plugin.sh",
+                "${input:remoteHost}",
+                "${input:remoteUser}",
+                "${input:remotePath}",
+                "${workspaceFolder}/_site/stashAppAdvancedRating.zip"
             ],
             "dependsOn": "Build plugin",
             "dependsOrder": "sequence",
