@@ -4,12 +4,12 @@
 # What
 Curate scenes on audio and video quality, performance or any other categories you desire.
   
-Each scene gets an additional couple of integer fields, from 1 up to 10 kinds. When viewing a scene, enter a number from 0 to 5 (range customizable) in each category. When you save the scene an average calculation is made and the rating of that scene is set.
+Each scene gets an additional numeric custom field for every configured category. When viewing a scene, enter a number from 0 to 5 in each field. When you save the scene an average calculation is made and the rating of that scene is set.
 
 
 # Why
 I created this plugin because I used to do this all manually and like to afterwards sort out my videos not only based on a single general rating factor.
-If you want to for example remove all the scenes which didn't look very good image wise. You can now filter for "Video: 1" subrating and make room for others.
+If you want to remove all scenes which did not look very good image wise, you can filter for the numeric video field and make room for others.
 
 
 # How to install
@@ -28,6 +28,8 @@ Go to Settings. In the Tasks tab scroll down to section "Plugin Tasks".
 You'll find this plugin under the header "Advanced Rating System".
 
   Here you'll find a couple of buttons to trigger some functionalities.
+
+Configure the category names in the plugin settings and create matching Stash scene number fields using the `advancedRating_<category>` names. For example, the `Video Quality` category uses `advancedRating_video_quality`. Enter values from 0 to 5 in those fields; the plugin writes the calculated result to the scene rating.
 
 
 ## Development
@@ -54,11 +56,11 @@ The generated `_site` directory contains the same zip and `index.yml` files used
 
   Calculated rating here should be 3.6 (3.5 stars depending on your settings)
 
-- Acting: 3
-- Camera: 4
-- Story: 5
-- Intensity: 2
-- Chemistry: 4
+- Acting number field: 3
+- Camera number field: 4
+- Story number field: 5
+- Intensity number field: 2
+- Chemistry number field: 4
 
 
 ## Deploy (not intuitive)

@@ -1,3 +1,3 @@
 # Todo
 
-- [ ] Completely rebuild this plugin for stashapp. Check the updated README.md file what we want. Also I would like to know about development procedures to quickly test changes because my process at the moment is slow and not automated.
+- [x] Completely rebuild this plugin for stashapp. Check the updated README.md file what we want. Also I would like to know about development procedures to quickly test changes because my process at the moment is slow and not automated.

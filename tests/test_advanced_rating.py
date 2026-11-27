@@ -11,20 +11,32 @@ SPEC.loader.exec_module(plugin)
 
 class RatingTests(unittest.TestCase):
     def test_calculates_average_from_present_category_scores(self):
-        scene = {"tags": [{"name": "Acting: 3"}, {"name": "Camera: 5"}]}
+        scene = {"custom_fields": {"advancedRating_acting": 3, "advancedRating_camera": 5}}
         self.assertEqual(plugin.calculate_rating(scene, ["Acting", "Camera", "Story"], 2), 80)
 
     def test_requires_minimum_number_of_categories(self):
-        scene = {"tags": [{"name": "Acting: 5"}]}
+        scene = {"custom_fields": {"advancedRating_acting": 5}}
         self.assertIsNone(plugin.calculate_rating(scene, ["Acting", "Camera"], 2))
 
-    def test_last_score_for_a_category_wins(self):
-        scene = {"tags": ["Acting: 1", "Acting: 4"]}
-        self.assertEqual(plugin.parse_scores(scene, ["Acting"]), {"Acting": 4})
+    def test_ignores_missing_and_out_of_range_fields(self):
+        scene = {"custom_fields": {"advancedRating_acting": 6, "advancedRating_camera": "invalid"}}
+        self.assertEqual(plugin.parse_scores(scene, ["Acting", "Camera"]), {})
 
-    def test_ignores_similar_or_invalid_tags(self):
-        scene = {"tags": ["Acting: 6", "Acting extra: 4", "Camera: 2"]}
-        self.assertEqual(plugin.parse_scores(scene, ["Acting", "Camera"]), {"Camera": 2})
+    def test_uses_stable_field_names(self):
+        self.assertEqual(plugin.field_name("Video Quality"), "advancedRating_video_quality")
+
+    def test_updates_only_the_calculated_scene_rating(self):
+        class FakeStash:
+            def __init__(self):
+                self.update = None
+
+            def update_scene(self, update):
+                self.update = update
+
+        stash = FakeStash()
+        scene = {"id": "1", "custom_fields": {"advancedRating_acting": 3}}
+        self.assertTrue(plugin.update_scene_rating(stash, scene, ["Acting"], 1))
+        self.assertEqual(stash.update, {"id": "1", "rating100": 60})
 
 
 if __name__ == "__main__":
