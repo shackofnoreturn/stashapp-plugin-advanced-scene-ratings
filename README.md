@@ -22,6 +22,45 @@ If you want to remove all scenes which did not look very good image wise, you ca
 5. Unfold "Advanced Rating System" under "Available Plugins" and click the checkmark next to the desired plugins
 6. Click "Install" button in the upper right corner
 
+## Manual installation and local testing
+
+The plugin is read from a directory containing exactly these two files:
+
+```text
+advancedRating/
+  stashAppAdvancedRating.py
+  stashAppAdvancedRating.yml
+```
+
+The directory name is not important, but both files must be in the same directory. The YAML file tells Stash to execute the Python file. Do not copy the repository's `plugins` directory itself into the Stash plugin directory, and do not leave the files inside the downloaded zip after extracting it.
+
+For a manual installation, copy the `advancedRating` directory to the `plugins` directory configured by your Stash instance. A typical Linux or Docker-host layout is:
+
+```text
+/opt/docker/data/testing/stash/stash/plugins/advancedRating/
+  stashAppAdvancedRating.py
+  stashAppAdvancedRating.yml
+```
+
+On Windows, use the equivalent `plugins\advancedRating` directory inside the Stash data directory. The exact location is the directory configured by Stash's plugin path setting, not necessarily the repository directory.
+
+After copying the files:
+
+1. Open Stash Settings and open the Plugins page.
+2. Reload plugins, or restart Stash if your version does not provide a reload action.
+3. Confirm that `Advanced Rating System` appears in the installed plugins and that its tasks are available.
+4. Configure the categories and minimum required fields in the plugin settings.
+5. Create one Stash scene number field for each category, using the names described below.
+6. Enter values from `0` to `5` in the scene fields and save the scene. The `Scene.Update.Post` hook calculates and writes the scene's normal rating.
+
+For repository development, run the build first:
+
+```bash
+./build_site.sh
+```
+
+This creates `_site/stashAppAdvancedRating.zip`. That zip contains `stashAppAdvancedRating.py` and `stashAppAdvancedRating.yml` at its root. Extract those two files into the `advancedRating` directory under the Stash plugin path, then reload plugins. In VS Code, the `Build plugin` task performs the same build, and `Deploy plugin over SSH` builds and copies the zip to a prompted remote directory.
+
 
 # How to use
 Go to Settings. In the Tasks tab scroll down to section "Plugin Tasks".
