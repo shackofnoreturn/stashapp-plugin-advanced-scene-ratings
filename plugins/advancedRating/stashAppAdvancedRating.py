@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 
 try:
@@ -14,10 +15,12 @@ except ModuleNotFoundError:
 
 
 PLUGIN_ID = "advancedRating"
-FIELD_PREFIX = f"{PLUGIN_ID}_"
+ROOT_TAG_NAME = "Advanced Rating System"
+SCORE_RANGE = range(6)
+SCORE_TAG_PATTERN = re.compile(r"^(.+?)\s*:\s*([0-5])$")
 DEFAULT_SETTINGS = {
     "categories": "video,audio,decoration,performance,chemistry",
-    "minimum_required_fields": 5,
+    "minimum_required_tags": 5,
 }
 
 
@@ -53,48 +56,52 @@ def get_categories(settings):
     return [category.strip().lower() for category in categories if str(category).strip()]
 
 
-def get_minimum_required_fields(settings, category_count):
+def get_minimum_required_tags(settings, category_count):
+    value = settings.get("minimum_required_tags", settings.get("minimum_required_fields", category_count))
     try:
-        minimum = int(settings.get("minimum_required_fields", category_count))
+        minimum = int(value)
     except (TypeError, ValueError):
         minimum = category_count
     return max(1, min(minimum, category_count)) if category_count else 0
 
 
-def field_name(category):
-    return f"{FIELD_PREFIX}{category.strip().lower().replace(' ', '_')}"
+def category_tag_name(category):
+    return category.strip().lower()
+
+
+def score_tag_name(category, score):
+    return f"{category_tag_name(category)}: {score}"
+
+
+def tag_description(category, score=None):
+    if score is None:
+        return f"Rating category: {category_tag_name(category)}"
+    return f"Advanced rating for {category_tag_name(category)}: {score} out of 5"
 
 
 def parse_scores(scene, categories):
-    custom_fields = scene.get("custom_fields", {}) or {}
+    category_names = {category_tag_name(category) for category in categories}
     scores = {}
-    for category in categories:
-        value = custom_fields.get(field_name(category))
-        if value is None:
-            continue
-        try:
-            score = int(value)
-        except (TypeError, ValueError):
-            continue
-        if 0 <= score <= 5:
-            scores[category] = score
+    for tag in scene.get("tags", []):
+        tag_name = tag.get("name", "") if isinstance(tag, dict) else str(tag)
+        match = SCORE_TAG_PATTERN.fullmatch(tag_name.strip())
+        if match and match.group(1).strip().lower() in category_names:
+            scores[match.group(1).strip().lower()] = int(match.group(2))
     return scores
 
 
-def calculate_rating(scene, categories, minimum_required_fields):
+def calculate_rating(scene, categories, minimum_required_tags):
     if not categories:
         return None
     scores = parse_scores(scene, categories)
-    if len(scores) < minimum_required_fields:
+    if len(scores) < minimum_required_tags:
         return None
     return round(sum(scores.values()) / len(scores) * 20)
 
 
-def update_scene_rating(stash, scene, categories, minimum_required_fields):
-    rating = calculate_rating(scene, categories, minimum_required_fields)
-    if rating is None:
-        return False
-    if scene.get("rating100") == rating:
+def update_scene_rating(stash, scene, categories, minimum_required_tags):
+    rating = calculate_rating(scene, categories, minimum_required_tags)
+    if rating is None or scene.get("rating100") == rating:
         return False
     stash.update_scene({"id": scene["id"], "rating100": rating})
     return True
@@ -108,24 +115,60 @@ def find_scenes(stash, unrated=False):
     return result[1] if isinstance(result, tuple) else result
 
 
-def process_scenes(stash, categories, minimum_required_fields, unrated=False):
-    scenes = find_scenes(stash, unrated=unrated)
+def process_scenes(stash, categories, minimum_required_tags, unrated=False):
     updated = 0
-    for scene in scenes:
+    for scene in find_scenes(stash, unrated=unrated):
         try:
-            updated += update_scene_rating(stash, scene, categories, minimum_required_fields)
+            updated += update_scene_rating(stash, scene, categories, minimum_required_tags)
         except Exception as error:
             log.error(f"SCENE {scene.get('id')}: Failed to update rating: {error}")
     return updated
 
 
+def upsert_tag(stash, name, description, parent_id=None):
+    tag = stash.find_tag(name, create=False)
+    if tag is None:
+        tag = stash.create_tag({"name": name})
+    if tag is None:
+        raise RuntimeError(f"Unable to create tag '{name}'")
+    update = {"id": tag["id"], "description": description, "sort_name": f"#{name}"}
+    if parent_id:
+        update["parent_ids"] = [parent_id]
+    stash.update_tag(update)
+    return tag
+
+
+def create_rating_tags(stash, categories):
+    root = upsert_tag(stash, ROOT_TAG_NAME, "Parent tag for Advanced Rating System categories")
+    created = 1
+    for category in categories:
+        category_tag = upsert_tag(
+            stash,
+            category_tag_name(category),
+            tag_description(category),
+            root["id"],
+        )
+        created += 1
+        for score in SCORE_RANGE:
+            upsert_tag(
+                stash,
+                score_tag_name(category, score),
+                tag_description(category, score),
+                category_tag["id"],
+            )
+            created += 1
+    return created
+
+
 def handle_input(payload, stash):
     settings = get_settings(stash)
     categories = get_categories(settings)
-    minimum = get_minimum_required_fields(settings, len(categories))
+    minimum = get_minimum_required_tags(settings, len(categories))
     args = payload.get("args", {})
     mode = args.get("mode")
 
+    if mode == "create_tags":
+        return create_rating_tags(stash, categories)
     if mode == "process_scenes":
         return process_scenes(stash, categories, minimum)
     if mode == "process_scenes_unrated":
