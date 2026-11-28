@@ -1,6 +1,6 @@
 name: Advanced Rating System
-description: Rate scenes based on numeric custom fields
-version: 3.1.0
+description: Rate scenes based on hierarchical rating tags
+version: 4.1.0
 url: https://github.com/shackofnoreturn/stashapp-plugin-advanced-scene-ratings
 exec:
   - python
@@ -18,12 +18,17 @@ settings:
     displayName: "Categories"
     description: "Comma-separated list of rating categories (e.g., acting,camera,story,intensity,chemistry)"
     type: STRING
-  minimum_required_fields:
-    displayName: "Minimum Required Fields"
-    description: "Minimum number of numeric fields needed to rate a scene"
+  minimum_required_tags:
+    displayName: "Minimum Required Tags"
+    description: "Minimum number of category score tags needed to rate a scene"
     type: NUMBER
 
 tasks:
+  - name: Create Rating Tags
+    description: Create the root, category, and score tags from the configured categories
+    defaultArgs:
+      mode: create_tags
+
   - name: Process All Scenes
     description: Calculate and (re)apply ratings to all scenes
     defaultArgs:
@@ -33,5 +38,4 @@ tasks:
     description: Calculate and apply ratings to all unrated scenes
     defaultArgs:
       mode: process_scenes_unrated
-
 

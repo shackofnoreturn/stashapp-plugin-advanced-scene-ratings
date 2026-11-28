@@ -4,12 +4,12 @@
 # What
 Curate scenes on audio and video quality, performance or any other categories you desire.
   
-Each scene gets an additional numeric custom field for every configured category. When viewing a scene, enter a number from 0 to 5 in each field. When you save the scene an average calculation is made and the rating of that scene is set.
+Each scene can be rated by assigning one score tag from 0 to 5 for every configured category. When enough category score tags are present, an average calculation is made and the scene rating is set.
 
 
 # Why
 I created this plugin because I used to do this all manually and like to afterwards sort out my videos not only based on a single general rating factor.
-If you want to remove all scenes which did not look very good image wise, you can filter for the numeric video field and make room for others.
+If you want to remove all scenes which did not look very good image wise, you can filter for the `video: 1` score tag and make room for others.
 
 
 # How to install
@@ -49,9 +49,9 @@ After copying the files:
 1. Open Stash Settings and open the Plugins page.
 2. Reload plugins, or restart Stash if your version does not provide a reload action.
 3. Confirm that `Advanced Rating System` appears in the installed plugins and that its tasks are available.
-4. Configure the categories and minimum required fields in the plugin settings.
-5. Create one Stash scene number field for each category, using the names described below.
-6. Enter values from `0` to `5` in the scene fields and save the scene. The `Scene.Update.Post` hook calculates and writes the scene's normal rating.
+4. Configure the categories and minimum required tags in the plugin settings.
+5. Run the **Create Rating Tags** task.
+6. Assign one score tag per category to a scene and save it. The `Scene.Update.Post` hook calculates and writes the scene's normal rating.
 
 For repository development, run the build first:
 
@@ -68,7 +68,23 @@ You'll find this plugin under the header "Advanced Rating System".
 
   Here you'll find a couple of buttons to trigger some functionalities.
 
-Configure the category names in the plugin settings and create matching Stash scene number fields using the `advancedRating_<category>` names. For example, the `Video Quality` category uses `advancedRating_video_quality`. Enter values from 0 to 5 in those fields; the plugin writes the calculated result to the scene rating.
+The default categories are `video,audio,decoration,performance,chemistry`, and the default minimum is `5`. Run **Create Rating Tags** after changing the category list. It creates this hierarchy:
+
+```text
+Advanced Rating System/
+  video/
+    video: 0
+    video: 1
+    ...
+    video: 5
+  audio/
+    audio: 0
+    ...
+```
+
+Assign one score tag per category to a scene. Stash can then filter directly for tags such as `video: 2`. The plugin calculates the overall scene rating on `Scene.Update.Post` and through the processing tasks.
+
+The plugin is a backend `raw` plugin, so it uses Stash's native tag editor and filtering rather than adding a custom scene editor tab.
 
 
 ## Development
@@ -97,11 +113,11 @@ VS Code provides two tasks for a faster test loop. Run `Build plugin` to create 
 
   Calculated rating here should be 3.6 (3.5 stars depending on your settings)
 
-- Acting number field: 3
-- Camera number field: 4
-- Story number field: 5
-- Intensity number field: 2
-- Chemistry number field: 4
+- `acting: 3`
+- `camera: 4`
+- `story: 5`
+- `intensity: 2`
+- `chemistry: 4`
 
 
 ## Deploy (not intuitive)
