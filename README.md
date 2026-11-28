@@ -68,7 +68,9 @@ You'll find this plugin under the header "Advanced Rating System".
 
   Here you'll find a couple of buttons to trigger some functionalities.
 
-Configure the category names in the plugin settings and create matching Stash scene number fields using the `advancedRating_<category>` names. For example, the `Video Quality` category uses `advancedRating_video_quality`. Enter values from 0 to 5 in those fields; the plugin writes the calculated result to the scene rating.
+The default categories are `video,audio,decoration,performance,chemistry`, and the default minimum is `5`. Configure the category names in the plugin settings and create matching Stash scene number fields using the `advancedRating_<category>` names. For example, the default `video` category uses `advancedRating_video`. Enter values from 0 to 5 in those fields; the plugin writes the calculated result to the scene rating.
+
+The current plugin is a backend `raw` plugin, so it cannot add a new scene editor tab or clickable star controls to the Stash frontend. The supported workflow is to create the number fields in Stash and edit their values on the scene. A future frontend extension could provide star controls while continuing to store the same `advancedRating_<category>` values.
 
 
 ## Development

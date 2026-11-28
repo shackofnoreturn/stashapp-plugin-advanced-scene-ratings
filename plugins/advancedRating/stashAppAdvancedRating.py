@@ -16,7 +16,7 @@ except ModuleNotFoundError:
 PLUGIN_ID = "advancedRating"
 FIELD_PREFIX = f"{PLUGIN_ID}_"
 DEFAULT_SETTINGS = {
-    "categories": "Video Quality, Audio Fidelity, Chemistry, Decoration, Storytelling",
+    "categories": "video,audio,decoration,performance,chemistry",
     "minimum_required_fields": 5,
 }
 
@@ -50,7 +50,7 @@ def get_categories(settings):
     categories = settings.get("categories", "")
     if isinstance(categories, str):
         categories = categories.split(",")
-    return [category.strip() for category in categories if str(category).strip()]
+    return [category.strip().lower() for category in categories if str(category).strip()]
 
 
 def get_minimum_required_fields(settings, category_count):

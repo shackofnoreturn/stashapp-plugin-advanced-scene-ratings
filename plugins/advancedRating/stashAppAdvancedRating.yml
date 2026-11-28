@@ -18,10 +18,12 @@ settings:
     displayName: "Categories"
     description: "Comma-separated list of rating categories (e.g., acting,camera,story,intensity,chemistry)"
     type: STRING
+    default: "video,audio,decoration,performance,chemistry"
   minimum_required_fields:
     displayName: "Minimum Required Fields"
     description: "Minimum number of numeric fields needed to rate a scene"
     type: NUMBER
+    default: 5
 
 tasks:
   - name: Process All Scenes

@@ -10,6 +10,15 @@ SPEC.loader.exec_module(plugin)
 
 
 class RatingTests(unittest.TestCase):
+    def test_default_categories_are_used_when_configuration_is_missing(self):
+        self.assertEqual(
+            plugin.get_categories(plugin.DEFAULT_SETTINGS),
+            ["video", "audio", "decoration", "performance", "chemistry"],
+        )
+
+    def test_category_names_are_normalized(self):
+        self.assertEqual(plugin.get_categories({"categories": " Video, AUDIO, performance "}), ["video", "audio", "performance"])
+
     def test_calculates_average_from_present_category_scores(self):
         scene = {"custom_fields": {"advancedRating_acting": 3, "advancedRating_camera": 5}}
         self.assertEqual(plugin.calculate_rating(scene, ["Acting", "Camera", "Story"], 2), 80)
