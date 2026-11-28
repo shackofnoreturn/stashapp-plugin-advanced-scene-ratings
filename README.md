@@ -59,7 +59,7 @@ For repository development, run the build first:
 ./build_site.sh
 ```
 
-This creates `_site/stashAppAdvancedRating.zip`. That zip contains `stashAppAdvancedRating.py` and `stashAppAdvancedRating.yml` at its root. Extract those two files into the `advancedRating` directory under the Stash plugin path, then reload plugins. In VS Code, the `Build plugin` task performs the same build, and `Deploy plugin over SSH` builds, creates the remote `advancedRating` directory, uploads the zip, extracts it there, and removes the temporary remote zip.
+This creates `_site/stashAppAdvancedRating.zip`. That zip contains `stashAppAdvancedRating.py` and `stashAppAdvancedRating.yml` at its root. Extract those two files into the `advancedRating` directory under the Stash plugin path, then reload plugins. In VS Code, the `Build plugin` task performs the same build, and `Deploy plugin over SSH` builds and runs `scripts/deploy_plugin.sh`.
 
 
 # How to use
@@ -87,7 +87,7 @@ To build the installable plugin index locally, use a Bash shell with Git and Zip
 
 The generated `_site` directory contains the same zip and `index.yml` files used by the GitHub Pages deployment. Install the local zip in a disposable Stash instance to verify API integration and hooks.
 
-VS Code provides two tasks for a faster test loop. Run `Build plugin` to create the zip, or run `Deploy plugin over SSH` to build and install it remotely. The deploy task asks for the SSH host, user, and remote `plugins` directory; it creates `advancedRating` below that directory, extracts the files, and uses your normal SSH agent or key configuration for authentication.
+VS Code provides two tasks for a faster test loop. Run `Build plugin` to create the zip, or run `Deploy plugin over SSH` to build and install it remotely. The deploy task asks for the SSH host, user, and remote `plugins` directory, then streams the archive through one SSH session. The Debian host uses its built-in `python3` `zipfile` module to create `advancedRating` and extract the files, so `unzip` is not required and the password is requested only once. The task uses your normal SSH agent or key configuration for authentication.
 
 
 
