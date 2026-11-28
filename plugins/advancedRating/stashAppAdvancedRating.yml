@@ -1,6 +1,6 @@
 name: Advanced Rating System
 description: Rate scenes based on numeric custom fields
-version: 3.0.0
+version: 3.1.0
 url: https://github.com/shackofnoreturn/stashapp-plugin-advanced-scene-ratings
 exec:
   - python
@@ -33,6 +33,5 @@ tasks:
     description: Calculate and apply ratings to all unrated scenes
     defaultArgs:
       mode: process_scenes_unrated
-
 
 
